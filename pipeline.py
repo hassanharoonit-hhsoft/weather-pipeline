@@ -26,6 +26,14 @@ def load(rows):
         cur.executemany("""INSERT INTO weather VALUES (%s, %s, %s)
             ON CONFLICT (ts) DO UPDATE
             SET temp_c = EXCLUDED.temp_c, humidity = EXCLUDED.humidity""", rows)
+        cur.execute("""CREATE OR REPLACE VIEW daily_weather AS
+            SELECT (ts + INTERVAL '5 hours')::date AS day,
+                   ROUND(AVG(temp_c)::numeric, 1) AS avg_c,
+                   MIN(temp_c) AS min_c,
+                   MAX(temp_c) AS max_c,
+                   COUNT(*) AS hours
+            FROM weather
+            GROUP BY 1""")
 
 
 if __name__ == "__main__":
